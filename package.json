@@ -1,0 +1,10 @@
+{
+  "name": "pi-taskd",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Native taskd tools for pi: discover, submit, inspect, read output, cancel",
+  "type": "module",
+  "keywords": ["pi-package"],
+  "pi": { "extensions": ["./src/index.ts"] },
+  "scripts": { "test": "node --test test/*.test.ts" }
+}
