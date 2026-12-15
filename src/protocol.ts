@@ -1,14 +1,14 @@
 // The parts of taskd's wire protocol (taskd: src/proto.rs) this client uses.
 
 export type State =
-  | "submitted" | "waiting" | "running"
+  | "submitted" | "waiting" | "running" | "closing"
   | "done" | "failed" | "cancelled" | "denied" | "invalid";
 
 export const STATES: State[] = [
-  "submitted", "waiting", "running", "done", "failed", "cancelled", "denied", "invalid",
+  "submitted", "waiting", "running", "closing", "done", "failed", "cancelled", "denied", "invalid",
 ];
 
-export const isTerminal = (s: State) => !["submitted", "waiting", "running"].includes(s);
+export const isTerminal = (s: State) => !["submitted", "waiting", "running", "closing"].includes(s);
 
 export interface ExecutorRef { peer?: string; backend: string; executor: string }
 
@@ -43,6 +43,8 @@ export type TaskResult =
 
 export interface Task {
   id: number;
+  parent?: number;
+  stop_requested?: "graceful" | "force";
   executor: ExecutorRef;
   op: string;
   params: Record<string, unknown>;
@@ -64,6 +66,7 @@ export interface Chunk { offset: number; stream: string; data: string }
 
 export interface Filter {
   ids?: number[];
+  parent?: number[];
   state?: State[];
   executor?: string[];
   op?: string[];

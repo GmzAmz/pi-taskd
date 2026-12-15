@@ -47,11 +47,14 @@ export function taskText(t: Task, limit = DEFAULT_BYTES): string {
   const lines = [taskLine(t)];
   const note = t.history.at(-1)?.note;
   if (note) lines.push(`note: ${clip(note, 1000)}`);
+  if (t.parent !== undefined) lines.push(`submitted by task ${t.parent}`);
   if (t.remote) lines.push(`forwarded to ${t.remote.peer}${t.remote.id === undefined ? "" : ` as its task ${t.remote.id}`}`);
   if (t.state === "waiting") {
     lines.push(
       "The task is recorded and continues by itself once that is settled. Do not submit it again; you will be told when it ends.",
     );
+  } else if (t.state === "closing") {
+    lines.push("The executor has returned. Waiting for child tasks to settle.");
   } else if (t.state === "running" || t.state === "submitted") {
     lines.push(`Still going; you will be told when it ends. Output so far: taskd_output id=${t.id}.`);
   }
